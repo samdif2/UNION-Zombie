@@ -1,0 +1,7 @@
+{
+  "name": "UNION - Funnel di Conversione",
+  "description": "Funnel di Conversione interattivo e calcolatore per attività di network marketing UNION.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
+

@@ -1,0 +1,530 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import React, { useState, useMemo } from 'react';
+import { Header } from './components/Header';
+import { HomePage } from './components/HomePage';
+import { ControlPanel } from './components/ControlPanel';
+import { FunnelChart } from './components/FunnelChart';
+import { EarningsCards } from './components/EarningsCards';
+import {
+  calculateFunnel,
+  calculateEarnings,
+  calculateLevel1Earnings,
+  calculateLevel2Earnings,
+  calculateLevel3Earnings,
+  calculateLevel4Earnings,
+  calculateLevel5Earnings,
+  formatNumber,
+} from './utils/calculator';
+import { CopyPlus, Trash2 } from 'lucide-react';
+
+export default function App() {
+  const [currentPage, setCurrentPage] = useState<'home' | 'funnel'>('home');
+  const [initialContacts, setInitialContacts] = useState<number>(500);
+  const [revealedLevel, setRevealedLevel] = useState<number>(1);
+  const [showLevel1, setShowLevel1] = useState<boolean>(false);
+  const [showLevel2, setShowLevel2] = useState<boolean>(false);
+  const [showLevel3, setShowLevel3] = useState<boolean>(false);
+  const [showLevel4, setShowLevel4] = useState<boolean>(false);
+  const [showLevel5, setShowLevel5] = useState<boolean>(false);
+
+  // Instant calculation recalculating immediately upon any input change
+  const calculation = useMemo(() => {
+    return calculateFunnel(initialContacts);
+  }, [initialContacts]);
+
+  // Guadagni del Funnel Base
+  const baseEarnings = useMemo(() => {
+    return calculateEarnings(
+      calculation.outcomes.clienti.count,
+      calculation.outcomes.collaboratori.count
+    );
+  }, [calculation]);
+
+  // Calcolo per il Livello 1:
+  // (Nuovi collaboratori funnel precedente / 3 arrotondato per eccesso) * (Numero contatti in Rubrica)
+  const prevCollaboratorsBase = calculation.outcomes.collaboratori.count;
+  const activeCollaboratorsL1 = Math.ceil(prevCollaboratorsBase / 3);
+  const level1Contacts = activeCollaboratorsL1 * initialContacts;
+
+  const level1Calculation = useMemo(() => {
+    return calculateFunnel(level1Contacts);
+  }, [level1Contacts]);
+
+  const level1Earnings = useMemo(() => {
+    return calculateLevel1Earnings(
+      level1Calculation.outcomes.clienti.count,
+      level1Calculation.outcomes.collaboratori.count
+    );
+  }, [level1Calculation]);
+
+  const cumulativeLevel1UnaTantum = baseEarnings.unaTantum + level1Earnings.unaTantum;
+  const cumulativeLevel1Ricorrente = baseEarnings.ricorrente + level1Earnings.ricorrente;
+
+  // Calcolo per il Livello 2:
+  const prevCollaboratorsL1 = level1Calculation.outcomes.collaboratori.count;
+  const activeCollaboratorsL2 = Math.ceil(prevCollaboratorsL1 / 3);
+  const level2Contacts = activeCollaboratorsL2 * initialContacts;
+
+  const level2Calculation = useMemo(() => {
+    return calculateFunnel(level2Contacts);
+  }, [level2Contacts]);
+
+  const level2Earnings = useMemo(() => {
+    return calculateLevel2Earnings(
+      level2Calculation.outcomes.clienti.count,
+      level2Calculation.outcomes.collaboratori.count
+    );
+  }, [level2Calculation]);
+
+  const cumulativeLevel2UnaTantum =
+    cumulativeLevel1UnaTantum + level2Earnings.unaTantum;
+  const cumulativeLevel2Ricorrente =
+    cumulativeLevel1Ricorrente + level2Earnings.ricorrente;
+
+  // Calcolo per il Livello 3:
+  const prevCollaboratorsL2 = level2Calculation.outcomes.collaboratori.count;
+  const activeCollaboratorsL3 = Math.ceil(prevCollaboratorsL2 / 3);
+  const level3Contacts = activeCollaboratorsL3 * initialContacts;
+
+  const level3Calculation = useMemo(() => {
+    return calculateFunnel(level3Contacts);
+  }, [level3Contacts]);
+
+  const level3Earnings = useMemo(() => {
+    return calculateLevel3Earnings(
+      level3Calculation.outcomes.clienti.count,
+      level3Calculation.outcomes.collaboratori.count
+    );
+  }, [level3Calculation]);
+
+  const cumulativeLevel3UnaTantum =
+    cumulativeLevel2UnaTantum + level3Earnings.unaTantum;
+  const cumulativeLevel3Ricorrente =
+    cumulativeLevel2Ricorrente + level3Earnings.ricorrente;
+
+  // Calcolo per il Livello 4:
+  // (Nuovi collaboratori livello 3 / 3 arrotondato per eccesso) * (Numero contatti in Rubrica)
+  const prevCollaboratorsL3 = level3Calculation.outcomes.collaboratori.count;
+  const activeCollaboratorsL4 = Math.ceil(prevCollaboratorsL3 / 3);
+  const level4Contacts = activeCollaboratorsL4 * initialContacts;
+
+  const level4Calculation = useMemo(() => {
+    return calculateFunnel(level4Contacts);
+  }, [level4Contacts]);
+
+  const level4Earnings = useMemo(() => {
+    return calculateLevel4Earnings(
+      level4Calculation.outcomes.clienti.count,
+      level4Calculation.outcomes.collaboratori.count
+    );
+  }, [level4Calculation]);
+
+  const cumulativeLevel4UnaTantum =
+    cumulativeLevel3UnaTantum + level4Earnings.unaTantum;
+  const cumulativeLevel4Ricorrente =
+    cumulativeLevel3Ricorrente + level4Earnings.ricorrente;
+
+  // Calcolo per il Livello 5:
+  // (Nuovi collaboratori livello 4 / 3 arrotondato per eccesso) * (Numero contatti in Rubrica)
+  const prevCollaboratorsL4 = level4Calculation.outcomes.collaboratori.count;
+  const activeCollaboratorsL5 = Math.ceil(prevCollaboratorsL4 / 3);
+  const level5Contacts = activeCollaboratorsL5 * initialContacts;
+
+  const level5Calculation = useMemo(() => {
+    return calculateFunnel(level5Contacts);
+  }, [level5Contacts]);
+
+  const level5Earnings = useMemo(() => {
+    return calculateLevel5Earnings(
+      level5Calculation.outcomes.clienti.count,
+      level5Calculation.outcomes.collaboratori.count
+    );
+  }, [level5Calculation]);
+
+  const cumulativeLevel5UnaTantum =
+    cumulativeLevel4UnaTantum + level5Earnings.unaTantum;
+  const cumulativeLevel5Ricorrente =
+    cumulativeLevel4Ricorrente + level5Earnings.ricorrente;
+
+  const handleResetAll = () => {
+    setInitialContacts(500);
+    setRevealedLevel(1);
+    setShowLevel1(false);
+    setShowLevel2(false);
+    setShowLevel3(false);
+    setShowLevel4(false);
+    setShowLevel5(false);
+  };
+
+  const handleRevealStage = (level: number) => {
+    setRevealedLevel(level);
+  };
+
+  const handleDeleteLevel1 = () => {
+    setShowLevel1(false);
+    setShowLevel2(false);
+    setShowLevel3(false);
+    setShowLevel4(false);
+    setShowLevel5(false);
+  };
+
+  const handleDeleteLevel2 = () => {
+    setShowLevel2(false);
+    setShowLevel3(false);
+    setShowLevel4(false);
+    setShowLevel5(false);
+  };
+
+  const handleDeleteLevel3 = () => {
+    setShowLevel3(false);
+    setShowLevel4(false);
+    setShowLevel5(false);
+  };
+
+  const handleDeleteLevel4 = () => {
+    setShowLevel4(false);
+    setShowLevel5(false);
+  };
+
+  const handleDeleteLevel5 = () => {
+    setShowLevel5(false);
+  };
+
+  return (
+    <div className="min-h-screen bg-[#F8FAFC] text-slate-800 flex flex-col font-sans">
+      {/* Top Header */}
+      <Header
+        currentPage={currentPage}
+        onNavigate={setCurrentPage}
+        onReset={handleResetAll}
+      />
+
+      {/* Main Content Area */}
+      {currentPage === 'home' ? (
+        <main className="flex-1 w-full">
+          <HomePage onNavigateToFunnel={() => setCurrentPage('funnel')} />
+        </main>
+      ) : (
+        <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 animate-in fade-in duration-300">
+          {/* Controlli Iniziali */}
+          <ControlPanel
+            initialContacts={initialContacts}
+            onChangeContacts={setInitialContacts}
+            minContacts={50}
+            maxContacts={1000}
+          />
+
+        {/* Funnel di Conversione Base con svelamento progressivo */}
+        <FunnelChart
+          calculation={calculation}
+          showDecimals={false}
+          revealedLevel={revealedLevel}
+          onRevealStage={handleRevealStage}
+        />
+
+        {/* Riquadri Economici sotto al funnel base (visibili al completamento) */}
+        {revealedLevel >= 5 && (
+          <EarningsCards
+            unaTantum={baseEarnings.unaTantum}
+            ricorrente={baseEarnings.ricorrente}
+          />
+        )}
+
+        {/* Pulsante Duplica al livello 1 */}
+        {revealedLevel >= 5 && !showLevel1 && (
+          <div className="flex justify-center pt-2 transition-all duration-300 animate-in fade-in">
+            <button
+              type="button"
+              onClick={() => setShowLevel1(true)}
+              className="inline-flex items-center gap-2 px-6 py-3.5 text-sm sm:text-base font-extrabold text-white bg-gradient-to-r from-[#00A8E8] via-[#0284C7] to-[#FF6B00] hover:opacity-95 rounded-2xl shadow-md hover:shadow-lg transition-all cursor-pointer transform hover:-translate-y-0.5 active:translate-y-0"
+            >
+              <CopyPlus className="w-5 h-5" />
+              <span>Duplica al livello 1</span>
+            </button>
+          </div>
+        )}
+
+        {/* Sezione Livello 1 (tutto visibile) */}
+        {revealedLevel >= 5 && showLevel1 && (
+          <div className="pt-6 border-t-2 border-dashed border-slate-200 space-y-6 transition-all duration-500 animate-in fade-in slide-in-from-bottom-4">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-sm">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#FF6B00]" />
+                  <h3 className="text-xl font-extrabold text-slate-900 tracking-tight">
+                    Livello 1
+                  </h3>
+                </div>
+                <p className="text-xs sm:text-sm text-slate-600 mt-1 font-medium">
+                  1 Collaboratore su 3 farà la stessa cosa. ({activeCollaboratorsL1} × {initialContacts} = {formatNumber(level1Contacts)})
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleDeleteLevel1}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-xl border border-rose-200 transition-colors cursor-pointer self-start sm:self-auto shrink-0"
+                title="Cancella questo funnel e torna al tasto Duplica al livello 1"
+              >
+                <Trash2 className="w-4 h-4" />
+                <span>Cancella Livello 1</span>
+              </button>
+            </div>
+
+            <FunnelChart
+              calculation={level1Calculation}
+              showDecimals={false}
+              revealedLevel={5}
+              onRevealStage={() => {}}
+            />
+
+            <EarningsCards
+              unaTantum={cumulativeLevel1UnaTantum}
+              ricorrente={cumulativeLevel1Ricorrente}
+              levelOnlyUnaTantum={level1Earnings.unaTantum}
+              levelOnlyRicorrente={level1Earnings.ricorrente}
+              levelLabel="Livello 1"
+            />
+
+            {/* Pulsante Duplica al livello 2 */}
+            {!showLevel2 && (
+              <div className="flex justify-center pt-2 transition-all duration-300 animate-in fade-in">
+                <button
+                  type="button"
+                  onClick={() => setShowLevel2(true)}
+                  className="inline-flex items-center gap-2 px-6 py-3.5 text-sm sm:text-base font-extrabold text-white bg-gradient-to-r from-[#0284C7] via-[#2563EB] to-[#FF6B00] hover:opacity-95 rounded-2xl shadow-md hover:shadow-lg transition-all cursor-pointer transform hover:-translate-y-0.5 active:translate-y-0"
+                >
+                  <CopyPlus className="w-5 h-5" />
+                  <span>Duplica al livello 2</span>
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Sezione Livello 2 (tutto visibile) */}
+        {revealedLevel >= 5 && showLevel1 && showLevel2 && (
+          <div className="pt-6 border-t-2 border-dashed border-slate-200 space-y-6 transition-all duration-500 animate-in fade-in slide-in-from-bottom-4">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-sm">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#2563EB]" />
+                  <h3 className="text-xl font-extrabold text-slate-900 tracking-tight">
+                    Livello 2
+                  </h3>
+                </div>
+                <p className="text-xs sm:text-sm text-slate-600 mt-1 font-medium">
+                  1 Collaboratore su 3 farà la stessa cosa. ({activeCollaboratorsL2} × {initialContacts} = {formatNumber(level2Contacts)})
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleDeleteLevel2}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-xl border border-rose-200 transition-colors cursor-pointer self-start sm:self-auto shrink-0"
+                title="Cancella questo funnel e torna al tasto Duplica al livello 2"
+              >
+                <Trash2 className="w-4 h-4" />
+                <span>Cancella Livello 2</span>
+              </button>
+            </div>
+
+            <FunnelChart
+              calculation={level2Calculation}
+              showDecimals={false}
+              revealedLevel={5}
+              onRevealStage={() => {}}
+            />
+
+            <EarningsCards
+              unaTantum={cumulativeLevel2UnaTantum}
+              ricorrente={cumulativeLevel2Ricorrente}
+              levelOnlyUnaTantum={level2Earnings.unaTantum}
+              levelOnlyRicorrente={level2Earnings.ricorrente}
+              levelLabel="Livello 2"
+            />
+
+            {/* Pulsante Duplica Livello 3 */}
+            {!showLevel3 && (
+              <div className="flex justify-center pt-2 transition-all duration-300 animate-in fade-in">
+                <button
+                  type="button"
+                  onClick={() => setShowLevel3(true)}
+                  className="inline-flex items-center gap-2 px-6 py-3.5 text-sm sm:text-base font-extrabold text-white bg-gradient-to-r from-[#2563EB] via-[#1D4ED8] to-[#FF6B00] hover:opacity-95 rounded-2xl shadow-md hover:shadow-lg transition-all cursor-pointer transform hover:-translate-y-0.5 active:translate-y-0"
+                >
+                  <CopyPlus className="w-5 h-5" />
+                  <span>Duplica Livello 3</span>
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Sezione Livello 3 (tutto visibile) */}
+        {revealedLevel >= 5 && showLevel1 && showLevel2 && showLevel3 && (
+          <div className="pt-6 border-t-2 border-dashed border-slate-200 space-y-6 transition-all duration-500 animate-in fade-in slide-in-from-bottom-4">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-sm">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#1D4ED8]" />
+                  <h3 className="text-xl font-extrabold text-slate-900 tracking-tight">
+                    Livello 3
+                  </h3>
+                </div>
+                <p className="text-xs sm:text-sm text-slate-600 mt-1 font-medium">
+                  1 Collaboratore su 3 farà la stessa cosa. ({activeCollaboratorsL3} × {initialContacts} = {formatNumber(level3Contacts)})
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleDeleteLevel3}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-xl border border-rose-200 transition-colors cursor-pointer self-start sm:self-auto shrink-0"
+                title="Cancella questo funnel e torna al tasto Duplica Livello 3"
+              >
+                <Trash2 className="w-4 h-4" />
+                <span>Cancella Livello 3</span>
+              </button>
+            </div>
+
+            <FunnelChart
+              calculation={level3Calculation}
+              showDecimals={false}
+              revealedLevel={5}
+              onRevealStage={() => {}}
+            />
+
+            <EarningsCards
+              unaTantum={cumulativeLevel3UnaTantum}
+              ricorrente={cumulativeLevel3Ricorrente}
+              levelOnlyUnaTantum={level3Earnings.unaTantum}
+              levelOnlyRicorrente={level3Earnings.ricorrente}
+              levelLabel="Livello 3"
+            />
+
+            {/* Pulsante Duplica Livello 4 */}
+            {!showLevel4 && (
+              <div className="flex justify-center pt-2 transition-all duration-300 animate-in fade-in">
+                <button
+                  type="button"
+                  onClick={() => setShowLevel4(true)}
+                  className="inline-flex items-center gap-2 px-6 py-3.5 text-sm sm:text-base font-extrabold text-white bg-gradient-to-r from-[#1D4ED8] via-[#4F46E5] to-[#FF6B00] hover:opacity-95 rounded-2xl shadow-md hover:shadow-lg transition-all cursor-pointer transform hover:-translate-y-0.5 active:translate-y-0"
+                >
+                  <CopyPlus className="w-5 h-5" />
+                  <span>Duplica Livello 4</span>
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Sezione Livello 4 (tutto visibile) */}
+        {revealedLevel >= 5 && showLevel1 && showLevel2 && showLevel3 && showLevel4 && (
+          <div className="pt-6 border-t-2 border-dashed border-slate-200 space-y-6 transition-all duration-500 animate-in fade-in slide-in-from-bottom-4">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-sm">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#4F46E5]" />
+                  <h3 className="text-xl font-extrabold text-slate-900 tracking-tight">
+                    Livello 4
+                  </h3>
+                </div>
+                <p className="text-xs sm:text-sm text-slate-600 mt-1 font-medium">
+                  1 Collaboratore su 3 farà la stessa cosa. ({activeCollaboratorsL4} × {initialContacts} = {formatNumber(level4Contacts)})
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleDeleteLevel4}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-xl border border-rose-200 transition-colors cursor-pointer self-start sm:self-auto shrink-0"
+                title="Cancella questo funnel e torna al tasto Duplica Livello 4"
+              >
+                <Trash2 className="w-4 h-4" />
+                <span>Cancella Livello 4</span>
+              </button>
+            </div>
+
+            <FunnelChart
+              calculation={level4Calculation}
+              showDecimals={false}
+              revealedLevel={5}
+              onRevealStage={() => {}}
+            />
+
+            <EarningsCards
+              unaTantum={cumulativeLevel4UnaTantum}
+              ricorrente={cumulativeLevel4Ricorrente}
+              levelOnlyUnaTantum={level4Earnings.unaTantum}
+              levelOnlyRicorrente={level4Earnings.ricorrente}
+              levelLabel="Livello 4"
+            />
+
+            {/* Pulsante Duplica Livello 5 */}
+            {!showLevel5 && (
+              <div className="flex justify-center pt-2 transition-all duration-300 animate-in fade-in">
+                <button
+                  type="button"
+                  onClick={() => setShowLevel5(true)}
+                  className="inline-flex items-center gap-2 px-6 py-3.5 text-sm sm:text-base font-extrabold text-white bg-gradient-to-r from-[#4F46E5] via-[#7C3AED] to-[#FF6B00] hover:opacity-95 rounded-2xl shadow-md hover:shadow-lg transition-all cursor-pointer transform hover:-translate-y-0.5 active:translate-y-0"
+                >
+                  <CopyPlus className="w-5 h-5" />
+                  <span>Duplica Livello 5</span>
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Sezione Livello 5 (tutto visibile) */}
+        {revealedLevel >= 5 && showLevel1 && showLevel2 && showLevel3 && showLevel4 && showLevel5 && (
+          <div className="pt-6 border-t-2 border-dashed border-slate-200 space-y-6 transition-all duration-500 animate-in fade-in slide-in-from-bottom-4">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-sm">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#7C3AED]" />
+                  <h3 className="text-xl font-extrabold text-slate-900 tracking-tight">
+                    Livello 5
+                  </h3>
+                </div>
+                <p className="text-xs sm:text-sm text-slate-600 mt-1 font-medium">
+                  1 Collaboratore su 3 farà la stessa cosa. ({activeCollaboratorsL5} × {initialContacts} = {formatNumber(level5Contacts)})
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleDeleteLevel5}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-xl border border-rose-200 transition-colors cursor-pointer self-start sm:self-auto shrink-0"
+                title="Cancella questo funnel e torna al tasto Duplica Livello 5"
+              >
+                <Trash2 className="w-4 h-4" />
+                <span>Cancella Livello 5</span>
+              </button>
+            </div>
+
+            <FunnelChart
+              calculation={level5Calculation}
+              showDecimals={false}
+              revealedLevel={5}
+              onRevealStage={() => {}}
+            />
+
+            <EarningsCards
+              unaTantum={cumulativeLevel5UnaTantum}
+              ricorrente={cumulativeLevel5Ricorrente}
+              levelOnlyUnaTantum={level5Earnings.unaTantum}
+              levelOnlyRicorrente={level5Earnings.ricorrente}
+              levelLabel="Livello 5"
+            />
+          </div>
+        )}
+        </main>
+      )}
+    </div>
+  );
+}
