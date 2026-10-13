@@ -37,7 +37,7 @@ export const FunnelChart: React.FC<FunnelChartProps> = ({
   const isFinalRevealed = revealedLevel >= 5;
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-sm flex flex-col">
+    <div className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-sm flex flex-col h-full justify-between">
       {/* SVG Funnel Container */}
       <div className="relative w-full max-w-3xl mx-auto py-2">
         <svg

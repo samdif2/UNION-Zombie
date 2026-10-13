@@ -209,7 +209,7 @@ export default function App() {
           <HomePage onNavigateToFunnel={() => setCurrentPage('funnel')} />
         </main>
       ) : (
-        <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 animate-in fade-in duration-300">
+        <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 animate-in fade-in duration-300">
           {/* Controlli Iniziali */}
           <ControlPanel
             initialContacts={initialContacts}
@@ -218,21 +218,27 @@ export default function App() {
             maxContacts={1000}
           />
 
-        {/* Funnel di Conversione Base con svelamento progressivo */}
-        <FunnelChart
-          calculation={calculation}
-          showDecimals={false}
-          revealedLevel={revealedLevel}
-          onRevealStage={handleRevealStage}
-        />
+        {/* Funnel di Conversione Base con riquadri economici a destra (visuale orizzontale) */}
+        <div className="flex flex-col md:flex-row landscape:flex-row items-stretch gap-4 sm:gap-5">
+          <div className="flex-1 min-w-0">
+            <FunnelChart
+              calculation={calculation}
+              showDecimals={false}
+              revealedLevel={revealedLevel}
+              onRevealStage={handleRevealStage}
+            />
+          </div>
 
-        {/* Riquadri Economici sotto al funnel base (visibili al completamento) */}
-        {revealedLevel >= 5 && (
-          <EarningsCards
-            unaTantum={baseEarnings.unaTantum}
-            ricorrente={baseEarnings.ricorrente}
-          />
-        )}
+          {/* Riquadri Economici a destra del funnel: visibili quando tutti i passaggi sono terminati */}
+          {revealedLevel >= 5 && (
+            <div className="w-full md:w-64 lg:w-72 shrink-0 flex flex-col justify-end pb-0 md:pb-6 landscape:pb-6 gap-3 sm:gap-4 transition-all duration-500 animate-in fade-in slide-in-from-right-3">
+              <EarningsCards
+                unaTantum={baseEarnings.unaTantum}
+                ricorrente={baseEarnings.ricorrente}
+              />
+            </div>
+          )}
+        </div>
 
         {/* Pulsante Duplica al livello 1 */}
         {revealedLevel >= 5 && !showLevel1 && (
@@ -275,20 +281,26 @@ export default function App() {
               </button>
             </div>
 
-            <FunnelChart
-              calculation={level1Calculation}
-              showDecimals={false}
-              revealedLevel={5}
-              onRevealStage={() => {}}
-            />
+            <div className="flex flex-col md:flex-row landscape:flex-row items-stretch gap-4 sm:gap-5">
+              <div className="flex-1 min-w-0">
+                <FunnelChart
+                  calculation={level1Calculation}
+                  showDecimals={false}
+                  revealedLevel={5}
+                  onRevealStage={() => {}}
+                />
+              </div>
 
-            <EarningsCards
-              unaTantum={cumulativeLevel1UnaTantum}
-              ricorrente={cumulativeLevel1Ricorrente}
-              levelOnlyUnaTantum={level1Earnings.unaTantum}
-              levelOnlyRicorrente={level1Earnings.ricorrente}
-              levelLabel="Livello 1"
-            />
+              <div className="w-full md:w-64 lg:w-72 shrink-0 flex flex-col justify-end pb-0 md:pb-6 landscape:pb-6 gap-3 sm:gap-4 transition-all duration-500 animate-in fade-in slide-in-from-right-3">
+                <EarningsCards
+                  unaTantum={cumulativeLevel1UnaTantum}
+                  ricorrente={cumulativeLevel1Ricorrente}
+                  levelOnlyUnaTantum={level1Earnings.unaTantum}
+                  levelOnlyRicorrente={level1Earnings.ricorrente}
+                  levelLabel="Livello 1"
+                />
+              </div>
+            </div>
 
             {/* Pulsante Duplica al livello 2 */}
             {!showLevel2 && (
@@ -333,20 +345,26 @@ export default function App() {
               </button>
             </div>
 
-            <FunnelChart
-              calculation={level2Calculation}
-              showDecimals={false}
-              revealedLevel={5}
-              onRevealStage={() => {}}
-            />
+            <div className="flex flex-col md:flex-row landscape:flex-row items-stretch gap-4 sm:gap-5">
+              <div className="flex-1 min-w-0">
+                <FunnelChart
+                  calculation={level2Calculation}
+                  showDecimals={false}
+                  revealedLevel={5}
+                  onRevealStage={() => {}}
+                />
+              </div>
 
-            <EarningsCards
-              unaTantum={cumulativeLevel2UnaTantum}
-              ricorrente={cumulativeLevel2Ricorrente}
-              levelOnlyUnaTantum={level2Earnings.unaTantum}
-              levelOnlyRicorrente={level2Earnings.ricorrente}
-              levelLabel="Livello 2"
-            />
+              <div className="w-full md:w-64 lg:w-72 shrink-0 flex flex-col justify-end pb-0 md:pb-6 landscape:pb-6 gap-3 sm:gap-4 transition-all duration-500 animate-in fade-in slide-in-from-right-3">
+                <EarningsCards
+                  unaTantum={cumulativeLevel2UnaTantum}
+                  ricorrente={cumulativeLevel2Ricorrente}
+                  levelOnlyUnaTantum={level2Earnings.unaTantum}
+                  levelOnlyRicorrente={level2Earnings.ricorrente}
+                  levelLabel="Livello 2"
+                />
+              </div>
+            </div>
 
             {/* Pulsante Duplica Livello 3 */}
             {!showLevel3 && (
@@ -391,20 +409,26 @@ export default function App() {
               </button>
             </div>
 
-            <FunnelChart
-              calculation={level3Calculation}
-              showDecimals={false}
-              revealedLevel={5}
-              onRevealStage={() => {}}
-            />
+            <div className="flex flex-col md:flex-row landscape:flex-row items-stretch gap-4 sm:gap-5">
+              <div className="flex-1 min-w-0">
+                <FunnelChart
+                  calculation={level3Calculation}
+                  showDecimals={false}
+                  revealedLevel={5}
+                  onRevealStage={() => {}}
+                />
+              </div>
 
-            <EarningsCards
-              unaTantum={cumulativeLevel3UnaTantum}
-              ricorrente={cumulativeLevel3Ricorrente}
-              levelOnlyUnaTantum={level3Earnings.unaTantum}
-              levelOnlyRicorrente={level3Earnings.ricorrente}
-              levelLabel="Livello 3"
-            />
+              <div className="w-full md:w-64 lg:w-72 shrink-0 flex flex-col justify-end pb-0 md:pb-6 landscape:pb-6 gap-3 sm:gap-4 transition-all duration-500 animate-in fade-in slide-in-from-right-3">
+                <EarningsCards
+                  unaTantum={cumulativeLevel3UnaTantum}
+                  ricorrente={cumulativeLevel3Ricorrente}
+                  levelOnlyUnaTantum={level3Earnings.unaTantum}
+                  levelOnlyRicorrente={level3Earnings.ricorrente}
+                  levelLabel="Livello 3"
+                />
+              </div>
+            </div>
 
             {/* Pulsante Duplica Livello 4 */}
             {!showLevel4 && (
@@ -449,20 +473,26 @@ export default function App() {
               </button>
             </div>
 
-            <FunnelChart
-              calculation={level4Calculation}
-              showDecimals={false}
-              revealedLevel={5}
-              onRevealStage={() => {}}
-            />
+            <div className="flex flex-col md:flex-row landscape:flex-row items-stretch gap-4 sm:gap-5">
+              <div className="flex-1 min-w-0">
+                <FunnelChart
+                  calculation={level4Calculation}
+                  showDecimals={false}
+                  revealedLevel={5}
+                  onRevealStage={() => {}}
+                />
+              </div>
 
-            <EarningsCards
-              unaTantum={cumulativeLevel4UnaTantum}
-              ricorrente={cumulativeLevel4Ricorrente}
-              levelOnlyUnaTantum={level4Earnings.unaTantum}
-              levelOnlyRicorrente={level4Earnings.ricorrente}
-              levelLabel="Livello 4"
-            />
+              <div className="w-full md:w-64 lg:w-72 shrink-0 flex flex-col justify-end pb-0 md:pb-6 landscape:pb-6 gap-3 sm:gap-4 transition-all duration-500 animate-in fade-in slide-in-from-right-3">
+                <EarningsCards
+                  unaTantum={cumulativeLevel4UnaTantum}
+                  ricorrente={cumulativeLevel4Ricorrente}
+                  levelOnlyUnaTantum={level4Earnings.unaTantum}
+                  levelOnlyRicorrente={level4Earnings.ricorrente}
+                  levelLabel="Livello 4"
+                />
+              </div>
+            </div>
 
             {/* Pulsante Duplica Livello 5 */}
             {!showLevel5 && (
@@ -507,20 +537,26 @@ export default function App() {
               </button>
             </div>
 
-            <FunnelChart
-              calculation={level5Calculation}
-              showDecimals={false}
-              revealedLevel={5}
-              onRevealStage={() => {}}
-            />
+            <div className="flex flex-col md:flex-row landscape:flex-row items-stretch gap-4 sm:gap-5">
+              <div className="flex-1 min-w-0">
+                <FunnelChart
+                  calculation={level5Calculation}
+                  showDecimals={false}
+                  revealedLevel={5}
+                  onRevealStage={() => {}}
+                />
+              </div>
 
-            <EarningsCards
-              unaTantum={cumulativeLevel5UnaTantum}
-              ricorrente={cumulativeLevel5Ricorrente}
-              levelOnlyUnaTantum={level5Earnings.unaTantum}
-              levelOnlyRicorrente={level5Earnings.ricorrente}
-              levelLabel="Livello 5"
-            />
+              <div className="w-full md:w-64 lg:w-72 shrink-0 flex flex-col justify-end pb-0 md:pb-6 landscape:pb-6 gap-3 sm:gap-4 transition-all duration-500 animate-in fade-in slide-in-from-right-3">
+                <EarningsCards
+                  unaTantum={cumulativeLevel5UnaTantum}
+                  ricorrente={cumulativeLevel5Ricorrente}
+                  levelOnlyUnaTantum={level5Earnings.unaTantum}
+                  levelOnlyRicorrente={level5Earnings.ricorrente}
+                  levelLabel="Livello 5"
+                />
+              </div>
+            </div>
           </div>
         )}
         </main>
