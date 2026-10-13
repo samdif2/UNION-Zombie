@@ -239,11 +239,11 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigateToFunnel }) => {
               <div className="flex justify-end transition-all duration-300 animate-in fade-in slide-in-from-right-2">
                 <div className="max-w-md sm:max-w-lg bg-[#D9FDD3] rounded-2xl rounded-tr-xs p-4 shadow-2xs text-slate-800 text-sm sm:text-base leading-relaxed border border-[#C5F3BD]">
                   <p className="font-medium whitespace-pre-line">
-                    Fantastico! Ho un breve video che ti mostra esattamente i dettagli e i passaggi pratici per partire.
+                    Ottimo! Per vedere come funziona nei dettagli ci sono due strade velocissime:
                     {'\n\n'}
-                    In più, mercoledì alle 21 c'è anche una diretta da 20 minuti se preferisci vederlo dal vivo.
+                    Mercoledì alle 21 c'è una breve presentazione live da 20 minuti, oppure ho un secondo video registrato che ti spiega tutto quando vuoi tu.
                     {'\n\n'}
-                    Ti mando il video o preferisci il link per la diretta?
+                    Quale ti viene più comoda delle due?
                   </p>
                   <div className="flex items-center justify-end gap-1 mt-1.5 text-[11px] text-slate-500 font-semibold">
                     <span>10:21</span>
@@ -289,11 +289,9 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigateToFunnel }) => {
               <div className="flex justify-end">
                 <div className="max-w-md sm:max-w-lg bg-[#D9FDD3] rounded-2xl rounded-tr-xs p-4 shadow-2xs text-slate-800 text-sm sm:text-base leading-relaxed border border-[#C5F3BD]">
                   <p className="font-medium whitespace-pre-line">
-                    Ciao Marco.
+                    Ciao Marco! Sei riuscito a vedere la diretta di ieri (o il video)?
                     {'\n\n'}
-                    Un saluto veloce per chiederti cosa ne pensi del video di ieri.
-                    {'\n\n'}
-                    Per capire come aiutarti al meglio: ti interessa principalmente abbattere le spese di casa o ti stuzzica anche l'idea di crearti un'entrata extra?
+                    Visto che hanno mostrato sia la parte sul risparmio sia quella sull'opportunità di guadagno... tu a quale delle due ti senti più vicino in questo momento?
                   </p>
                   <div className="flex items-center justify-end gap-1 mt-1.5 text-[11px] text-slate-500 font-semibold">
                     <span>Giorno dopo, 11:00</span>
