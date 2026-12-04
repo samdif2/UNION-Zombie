@@ -1,30 +1,51 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { FunnelCalculation } from '../types';
 import { formatNumber, formatPercentage } from '../utils/calculator';
-import { UserCheck, Briefcase, Lock, Unlock } from 'lucide-react';
+import { UserCheck, Briefcase, MessageCircle, X, CheckCheck } from 'lucide-react';
 
 interface FunnelChartProps {
   calculation: FunnelCalculation;
   showDecimals?: boolean;
   revealedLevel: number;
   onRevealStage: (level: number) => void;
+  showMessageIcons?: boolean;
 }
 
 // Geometric coordinates for each trapezoid layer in SVG (860x485 coordinate space)
 const STAGE_GEOMETRY = [
-  { topY: 15, bottomY: 88, topW: 580, bottomW: 480 },  // Level 1: Invio Messaggio/chiamata
-  { topY: 96, bottomY: 169, topW: 470, bottomW: 380 }, // Level 2: Invio Video intro
-  { topY: 177, bottomY: 250, topW: 370, bottomW: 280 }, // Level 3: Invio Video 2 / Presentazione
-  { topY: 258, bottomY: 331, topW: 270, bottomW: 190 }, // Level 4: Follow UP
+  { topY: 15, bottomY: 88, topW: 580, bottomW: 480 },  // Level 1: Saluto
+  { topY: 96, bottomY: 169, topW: 470, bottomW: 380 }, // Level 2: Domanda
+  { topY: 177, bottomY: 250, topW: 370, bottomW: 280 }, // Level 3: F.U.+Presentazione
+  { topY: 258, bottomY: 331, topW: 270, bottomW: 190 }, // Level 4: Verifica
   { topY: 339, bottomY: 412, topW: 180, bottomW: 110 }, // Level 5: Chiusura
 ];
 
 // Locked stage display labels
 const LOCKED_LABELS: Record<number, string> = {
-  2: 'Fase 2 : Invio Video intro',
-  3: 'Fase 3 : Invio Video 2 / Presentazione',
-  4: 'Fase 4 : Follow UP',
+  2: 'Fase 2 : Domanda',
+  3: 'Fase 3 : F.U.+Presentazione',
+  4: 'Fase 4 : Verifica',
   5: 'Fase 5 : Chiusura',
+};
+
+// WhatsApp popup messages for steps 1, 2, 3 and 4
+const STAGE_MESSAGES: Record<number, { title: string; text: string }> = {
+  1: {
+    title: 'Saluto',
+    text: 'Ciao Marco, spero tutto bene.\nPosso chiederti una cosa ?',
+  },
+  2: {
+    title: 'Domanda',
+    text: "Se ci fosse la possibilità di ridurre tutte le spese quotidiane, Supermercato, Carburante, Amazon.., grazie a un'app gratuita, saresti curioso di sapere come funziona ?",
+  },
+  3: {
+    title: 'F.U.+Presentazione',
+    text: 'Ciao Marco! Sei riuscito a vedere quel video da 1 minuto?\n\nSe ti piace, ti va di capire come iniziare subito a risparmiare?',
+  },
+  4: {
+    title: 'Verifica',
+    text: "Ciao Marco, sei riuscito a vedere la presentazione?\n\nVisto che hanno mostrato sia la parte sul risparmio sia quella sull'opportunità di guadagno... tu a quale delle due ti senti più vicino/a in questo momento?",
+  },
 };
 
 export const FunnelChart: React.FC<FunnelChartProps> = ({
@@ -32,9 +53,29 @@ export const FunnelChart: React.FC<FunnelChartProps> = ({
   showDecimals = false,
   revealedLevel,
   onRevealStage,
+  showMessageIcons = false,
 }) => {
+  const [activeMessage, setActiveMessage] = useState<{ title: string; text: string } | null>(null);
   const cx = 430; // Center X of the 860px width viewBox
   const isFinalRevealed = revealedLevel >= 5;
+
+  const getStageFontSize = (level: number, fullText: string): string => {
+    if (level === 1) return '24px';
+    if (level === 2) return '22px';
+    if (level === 3) {
+      if (fullText.length > 24) return '16.5px';
+      if (fullText.length > 21) return '18px';
+      return '19.5px';
+    }
+    if (level === 4) {
+      if (fullText.length > 15) return '16.5px';
+      return '19.5px';
+    }
+    // level 5: Chiusura
+    if (fullText.length > 15) return '14.5px';
+    if (fullText.length > 12) return '16.5px';
+    return '19px';
+  };
 
   return (
     <div className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-sm flex flex-col h-full justify-between">
@@ -100,6 +141,11 @@ export const FunnelChart: React.FC<FunnelChartProps> = ({
             const pathD = `M ${x1} ${yTop} L ${x2} ${yTop} L ${x3} ${yBot} L ${x4} ${yBot} Z`;
             const midY = (yTop + yBot) / 2;
 
+            const formattedCount = formatNumber(stage.count, showDecimals);
+            const fullText = `${stage.shortName} ${formattedCount}`;
+            const stageFontSize = getStageFontSize(stage.level, fullText);
+            const stageMessage = STAGE_MESSAGES[stage.level];
+
             const handleStageClick = () => {
               if (isNextToUnlock) {
                 onRevealStage(stage.level);
@@ -152,36 +198,22 @@ export const FunnelChart: React.FC<FunnelChartProps> = ({
 
                 {/* Center Content */}
                 {isRevealed ? (
-                  // Revealed stage: Description + Count
+                  // Revealed stage: Label + Number side-by-side in big bold font
                   <g pointerEvents="none" className="transition-opacity duration-300 animate-in fade-in">
-                    {/* Stage Description */}
                     <text
                       x={cx}
-                      y={midY - 11}
+                      y={midY}
                       textAnchor="middle"
-                      fill="#FFFFFF"
-                      className="font-bold text-xs sm:text-sm select-none"
-                      style={{
-                        fontSize: idx >= 3 ? '12.5px' : '13.5px',
-                        textShadow: '0 1px 2px rgba(0,0,0,0.35)',
-                      }}
-                    >
-                      {stage.shortName}
-                    </text>
-
-                    {/* Number of people */}
-                    <text
-                      x={cx}
-                      y={midY + 14}
-                      textAnchor="middle"
+                      dominantBaseline="central"
                       fill="#FFFFFF"
                       className="font-extrabold select-none tracking-tight"
                       style={{
-                        fontSize: idx === 0 ? '24px' : idx === 4 ? '19px' : '22px',
+                        fontSize: stageFontSize,
                         textShadow: '0 1px 3px rgba(0,0,0,0.35)',
                       }}
                     >
-                      {formatNumber(stage.count, showDecimals)}
+                      {stage.shortName}{' '}
+                      <tspan className="font-black">{formattedCount}</tspan>
                     </text>
                   </g>
                 ) : (
@@ -191,10 +223,11 @@ export const FunnelChart: React.FC<FunnelChartProps> = ({
                       x={cx}
                       y={isNextToUnlock ? midY - 6 : midY}
                       textAnchor="middle"
+                      dominantBaseline="central"
                       fill={isNextToUnlock ? '#334155' : '#64748B'}
                       className="font-bold select-none tracking-tight"
                       style={{
-                        fontSize: idx >= 3 ? '12px' : '13px',
+                        fontSize: idx >= 3 ? '12.5px' : '13.5px',
                       }}
                     >
                       {LOCKED_LABELS[stage.level] || stage.name}
@@ -204,12 +237,42 @@ export const FunnelChart: React.FC<FunnelChartProps> = ({
                         x={cx}
                         y={midY + 14}
                         textAnchor="middle"
+                        dominantBaseline="central"
                         fill="#0284C7"
                         className="font-bold select-none text-[11px]"
                       >
                         (Clicca per scoprire)
                       </text>
                     )}
+                  </g>
+                )}
+
+                {/* Left-side Message Icon only on Level 0 and ONLY when that step is opened/revealed */}
+                {showMessageIcons && isRevealed && stageMessage && (
+                  <g
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setActiveMessage(stageMessage);
+                    }}
+                    className="cursor-pointer group transition-opacity duration-300 animate-in fade-in"
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`Apri messaggio WhatsApp per ${stage.shortName}`}
+                  >
+                    <rect
+                      x={x1 - 56}
+                      y={midY - 20}
+                      width={40}
+                      height={40}
+                      rx={12}
+                      fill="#22C55E"
+                      stroke="#16A34A"
+                      strokeWidth="1.2"
+                      className="transition-colors group-hover:fill-[#16A34A] filter drop-shadow-xs"
+                    />
+                    <g transform={`translate(${x1 - 46}, ${midY - 10})`}>
+                      <MessageCircle className="w-5 h-5 text-white" strokeWidth={2.2} />
+                    </g>
                   </g>
                 )}
 
@@ -316,6 +379,59 @@ export const FunnelChart: React.FC<FunnelChartProps> = ({
                   <span className="text-2xl sm:text-3xl font-black text-[#0284C7] tracking-tight">
                     {formatNumber(calculation.outcomes.collaboratori.count, showDecimals)}
                   </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Popup Messaggio WhatsApp per Step 1, 2 e 4 */}
+      {activeMessage && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200"
+          onClick={() => setActiveMessage(null)}
+        >
+          <div
+            className="w-full max-w-lg rounded-3xl overflow-hidden shadow-2xl border border-slate-200 bg-[#EFEAE2] animate-in zoom-in-95 duration-200"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* WhatsApp Popup Header */}
+            <div className="bg-[#075E54] text-white px-5 py-3.5 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-full bg-white/20 text-white flex items-center justify-center font-bold text-sm">
+                  M
+                </div>
+                <div>
+                  <div className="font-bold text-sm sm:text-base leading-tight">
+                    Marco
+                  </div>
+                  <div className="text-[11px] text-emerald-100 font-medium">
+                    Messaggio WhatsApp • {activeMessage.title}
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveMessage(null)}
+                className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition-colors cursor-pointer"
+                aria-label="Chiudi popup"
+              >
+                <X className="w-4 h-4 text-white" />
+              </button>
+            </div>
+
+            {/* WhatsApp Chat Body */}
+            <div className="p-5 sm:p-6">
+              <div className="flex justify-end">
+                <div className="w-full bg-[#D9FDD3] rounded-2xl rounded-tr-xs p-4 sm:p-5 shadow-xs border border-[#C5F3BD]">
+                  <p className="text-base sm:text-lg font-medium text-slate-900 leading-relaxed whitespace-pre-line">
+                    {activeMessage.text}
+                  </p>
+                  <div className="flex items-center justify-end gap-1 mt-2 text-xs text-slate-500 font-semibold">
+                    <span>WhatsApp</span>
+                    <CheckCheck className="w-4 h-4 text-[#53BDEB]" />
+                  </div>
                 </div>
               </div>
             </div>
